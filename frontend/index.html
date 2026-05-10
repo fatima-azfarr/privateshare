@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PrivateShare — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:        #0a0c10;
+    --surface:   #111318;
+    --border:    #1e2230;
+    --border-hi: #2e3450;
+    --text:      #e2e6f0;
+    --muted:     #5a6080;
+    --accent:    #00d4aa;
+    --accent2:   #0088ff;
+    --danger:    #ff4455;
+    --warn:      #f0a500;
+    --mono:      'Space Mono', monospace;
+    --sans:      'DM Sans', sans-serif;
+    --radius:    8px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    opacity: 0.4;
+  }
+
+  .app { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 0 24px 80px; }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 28px 0 36px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 12px;
+    font-family: var(--mono); font-size: 18px; font-weight: 700;
+    letter-spacing: -0.5px; color: var(--text);
+    text-decoration: none;
+  }
+  .logo-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: linear-gradient(135deg, #00d4aa22, #0088ff22);
+    border: 1px solid var(--border-hi);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo span { color: var(--accent); }
+  .badge {
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    padding: 3px 8px; border-radius: 4px;
+    background: #00d4aa18; color: var(--accent);
+    border: 1px solid #00d4aa33; letter-spacing: 1px;
+  }
+
+  .section-title {
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--muted);
+    margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .create-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 48px;
+  }
+  .create-card h2 { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+  .create-card p { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
+
+  .field label {
+    display: block; font-size: 12px; font-weight: 600;
+    color: var(--muted); letter-spacing: 0.5px; margin-bottom: 7px;
+  }
+  .field input, .field select {
+    width: 100%; background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); font-family: var(--sans); font-size: 14px;
+    padding: 10px 14px; border-radius: var(--radius);
+    outline: none; transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--accent); }
+  .field select option { background: var(--surface); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 24px; border-radius: var(--radius);
+    font-family: var(--sans); font-size: 14px; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.18s; text-decoration: none;
+  }
+  .btn-primary { background: var(--accent); color: #0a0c10; }
+  .btn-primary:hover { background: #00f2c3; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-danger { background: #ff445520; color: var(--danger); border: 1px solid #ff445540; }
+  .btn-danger:hover { background: #ff445535; }
+  .btn-sm { padding: 6px 14px; font-size: 12px; }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+  .btn-ghost:hover { border-color: var(--border-hi); color: var(--text); }
+
+  .result-box {
+    margin-top: 20px; padding: 18px 20px;
+    background: #00d4aa0a; border: 1px solid #00d4aa28;
+    border-radius: var(--radius); display: none;
+  }
+  .result-box.visible { display: block; }
+  .result-label { font-size: 11px; color: var(--accent); font-family: var(--mono); letter-spacing: 1px; margin-bottom: 10px; }
+  .copy-row { display: flex; gap: 10px; align-items: center; }
+  .copy-row input {
+    flex: 1; background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); font-family: var(--mono); font-size: 12px;
+    padding: 9px 12px; border-radius: var(--radius); outline: none;
+  }
+  .copy-hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .copy-hint strong { color: var(--warn); }
+
+  .links-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .link-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px 22px;
+    display: grid; grid-template-columns: 1fr auto;
+    gap: 12px; align-items: start;
+    transition: border-color 0.2s;
+  }
+  .link-card:hover { border-color: var(--border-hi); }
+  .link-card.expired { opacity: 0.45; }
+
+  .link-label { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+  .link-meta {
+    display: flex; flex-wrap: wrap; gap: 16px;
+    font-size: 12px; color: var(--muted); font-family: var(--mono);
+  }
+  .link-meta span { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+  .dot.warn { background: var(--warn); }
+  .dot.dead { background: var(--danger); }
+
+  .link-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: #000000cc;
+    z-index: 100; display: none; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border-hi);
+    border-radius: 14px; padding: 28px 32px; max-width: 640px; width: 100%;
+    max-height: 80vh; overflow-y: auto;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .modal-title { font-family: var(--mono); font-weight: 700; font-size: 15px; }
+  .modal-close { background: none; border: none; color: var(--muted); font-size: 22px; cursor: pointer; line-height: 1; }
+  .modal-close:hover { color: var(--text); }
+
+  .file-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 0; border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+  .file-row:last-child { border-bottom: none; }
+  .file-name { font-size: 13px; font-family: var(--mono); word-break: break-all; }
+  .file-size { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .empty-state { text-align: center; color: var(--muted); padding: 32px 0; font-size: 13px; }
+
+  .decrypt-panel { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-top: 20px; }
+  .decrypt-panel p { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .key-input-row { display: flex; gap: 10px; }
+  .key-input-row input {
+    flex: 1; background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); font-family: var(--mono); font-size: 12px;
+    padding: 9px 12px; border-radius: var(--radius); outline: none;
+  }
+  .key-input-row input:focus { border-color: var(--accent); }
+  .decrypt-status { font-size: 12px; margin-top: 10px; color: var(--muted); font-family: var(--mono); }
+  .decrypt-status.ok { color: var(--accent); }
+  .decrypt-status.err { color: var(--danger); }
+
+  #toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--surface); border: 1px solid var(--border-hi);
+    color: var(--text); padding: 10px 22px; border-radius: 24px;
+    font-size: 13px; font-family: var(--mono);
+    opacity: 0; transition: all 0.3s; z-index: 999; pointer-events: none;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .spinner {
+    width: 16px; height: 16px; border: 2px solid #0a0c1044;
+    border-top-color: #0a0c10; border-radius: 50%;
+    animation: spin 0.7s linear infinite; flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+  .link-card { animation: fadeUp 0.3s ease both; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <a class="logo" href="index.html">
+      <div class="logo-icon">🔒</div>
+      Private<span>Share</span>
+    </a>
+    <div class="badge">ZERO‑KNOWLEDGE</div>
+  </header>
+
+  <div class="section-title">New Upload Request</div>
+  <div class="create-card">
+    <h2>Create a Secure Upload Link</h2>
+    <p>The encryption key is generated in your browser and never leaves your device or hits the server.</p>
+
+    <div class="form-row">
+      <div class="field">
+        <label>Request Label</label>
+        <input type="text" id="label" placeholder="e.g. Q4 Financial Docs" maxlength="80" />
+      </div>
+      <div class="field">
+        <label>Link Expires In</label>
+        <select id="expiry">
+          <option value="1">1 hour</option>
+          <option value="6">6 hours</option>
+          <option value="24" selected>24 hours</option>
+          <option value="72">3 days</option>
+          <option value="168">7 days</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Max Uploads</label>
+        <select id="maxUses">
+          <option value="1" selected>1 file (one-time)</option>
+          <option value="3">3 files</option>
+          <option value="5">5 files</option>
+          <option value="10">10 files</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="createBtn">
+      <span id="createBtnText">Generate Encrypted Link</span>
+    </button>
+
+    <div class="result-box" id="resultBox">
+      <div class="result-label">🔑 SHAREABLE UPLOAD LINK (COPY BEFORE LEAVING)</div>
+      <div class="copy-row">
+        <input type="text" id="generatedLink" readonly />
+        <button class="btn btn-ghost btn-sm" id="copyBtn">Copy</button>
+      </div>
+      <p class="copy-hint"><strong>⚠ The decryption key is in the URL fragment (#…) — it cannot be recovered if lost.</strong></p>
+    </div>
+  </div>
+
+  <div class="section-title">Your Upload Requests</div>
+  <div class="links-list" id="linksList">
+    <div class="empty-state">No links yet — create one above.</div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="filesModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">Uploaded Files</span>
+      <button class="modal-close" id="modalClose">×</button>
+    </div>
+    <div id="modalFiles"></div>
+
+    <div class="decrypt-panel">
+      <p>Paste the decryption key from your link's <code style="color:var(--accent)">#key=…</code> fragment to decrypt and download a file.</p>
+      <div class="key-input-row">
+        <input type="text" id="keyInput" placeholder="Paste base64 AES-256 key here…" />
+        <button class="btn btn-primary btn-sm" id="decryptBtn">Decrypt & Save</button>
+      </div>
+      <div class="decrypt-status" id="decryptStatus"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API = 'http://localhost:3001/api';
+let currentLinkId = null;
+let currentFileId = null;
+let selectedFileIv = null;
+
+function toast(msg, dur = 2500) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), dur);
+}
+
+function fmtDate(ms) {
+  return new Date(ms).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function fmtSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1048576).toFixed(1) + ' MB';
+}
+
+// ── URL-safe base64 ────────────────────────────────────────────────────────
+function toUrlSafe(b64) {
+  return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+}
+
+function fromUrlSafe(b64) {
+  const s = b64.replace(/-/g, '+').replace(/_/g, '/');
+  return s + '=='.slice(0, (4 - s.length % 4) % 4);
+}
+
+async function generateKey() {
+  return crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+}
+
+async function exportKeyBase64(key) {
+  const raw = await crypto.subtle.exportKey('raw', key);
+  return toUrlSafe(btoa(String.fromCharCode(...new Uint8Array(raw))));
+}
+
+async function importKeyFromBase64(b64) {
+  const raw = Uint8Array.from(atob(fromUrlSafe(b64)), c => c.charCodeAt(0));
+  return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['decrypt']);
+}
+
+// ── Create link ─────────────────────────────────────────────────────────────
+document.getElementById('createBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('createBtn');
+  const text = document.getElementById('createBtnText');
+  btn.disabled = true;
+  text.innerHTML = '<span class="spinner"></span> Generating…';
+
+  try {
+    const label  = document.getElementById('label').value.trim() || 'Untitled Request';
+    const expiry = document.getElementById('expiry').value;
+    const maxUses = document.getElementById('maxUses').value;
+
+    const res = await fetch(`${API}/links`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ label, expiryHours: expiry, maxUses })
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const data = await res.json();
+
+    const cryptoKey = await generateKey();
+    const keyB64 = await exportKeyBase64(cryptoKey);
+
+    const origin = window.location.origin;
+    const shareUrl = `${origin}/upload.html?token=${data.id}#key=${keyB64}`;
+
+    document.getElementById('generatedLink').value = shareUrl;
+    document.getElementById('resultBox').classList.add('visible');
+
+    toast('✓ Encrypted link created!');
+    loadLinks();
+  } catch (e) {
+    toast('Error: ' + e.message, 4000);
+  } finally {
+    btn.disabled = false;
+    text.textContent = 'Generate Encrypted Link';
+  }
+});
+
+document.getElementById('copyBtn').addEventListener('click', () => {
+  const val = document.getElementById('generatedLink').value;
+  navigator.clipboard.writeText(val).then(() => toast('Copied to clipboard!'));
+});
+
+// ── Load links ──────────────────────────────────────────────────────────────
+async function loadLinks() {
+  try {
+    const res = await fetch(`${API}/links`);
+    const links = await res.json();
+    renderLinks(links);
+  } catch {
+    document.getElementById('linksList').innerHTML = '<div class="empty-state">Could not reach backend.</div>';
+  }
+}
+
+function renderLinks(links) {
+  const container = document.getElementById('linksList');
+  if (!links.length) {
+    container.innerHTML = '<div class="empty-state">No links yet — create one above.</div>';
+    return;
+  }
+  container.innerHTML = '';
+  links.forEach((l, i) => {
+    const expired = !l.valid;
+    const card = document.createElement('div');
+    card.className = 'link-card' + (expired ? ' expired' : '');
+    card.style.animationDelay = `${i * 0.05}s`;
+    const dotClass = expired ? 'dead' : (l.useCount >= l.maxUses * 0.8 ? 'warn' : '');
+    card.innerHTML = `
+      <div>
+        <div class="link-label">${escHtml(l.label)}</div>
+        <div class="link-meta">
+          <span><span class="dot ${dotClass}"></span>${expired ? 'EXPIRED' : 'ACTIVE'}</span>
+          <span>Expires ${fmtDate(l.expiresAt)}</span>
+          <span>${l.useCount}/${l.maxUses} uploads</span>
+          <span>${l.fileCount} file${l.fileCount !== 1 ? 's' : ''} received</span>
+        </div>
+      </div>
+      <div class="link-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openFiles('${l.id}', '${escHtml(l.label)}')">View Files</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteLink('${l.id}')">Delete</button>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function deleteLink(id) {
+  if (!confirm('Delete this link and its metadata?')) return;
+  await fetch(`${API}/links/${id}`, { method: 'DELETE' });
+  toast('Link deleted.');
+  loadLinks();
+}
+
+// ── Open files modal ────────────────────────────────────────────────────────
+async function openFiles(id, label) {
+  currentLinkId = id;
+  currentFileId = null;
+  selectedFileIv = null;
+  document.getElementById('keyInput').value = '';
+  document.getElementById('decryptStatus').textContent = '';
+  document.getElementById('decryptStatus').className = 'decrypt-status';
+  document.getElementById('modalTitle').textContent = label;
+
+  const res = await fetch(`${API}/links/${id}`);
+  const data = await res.json();
+  const container = document.getElementById('modalFiles');
+
+  if (!data.files || data.files.length === 0) {
+    container.innerHTML = '<div class="empty-state">No files uploaded yet.</div>';
+  } else {
+    container.innerHTML = '';
+    data.files.forEach(f => {
+      const row = document.createElement('div');
+      row.className = 'file-row';
+      row.innerHTML = `
+        <div>
+          <div class="file-name">🔒 ${escHtml(f.originalName)}</div>
+          <div class="file-size">${fmtSize(f.size)} · ${fmtDate(f.uploadedAt)}</div>
+        </div>
+        <button class="btn btn-ghost btn-sm select-file-btn"
+          data-fileid="${f.fileId}" data-iv="${escHtml(f.iv)}" data-name="${escHtml(f.originalName)}">
+          Select
+        </button>
+      `;
+      container.appendChild(row);
+    });
+
+    container.querySelectorAll('.select-file-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        container.querySelectorAll('.select-file-btn').forEach(b => b.classList.remove('btn-primary'));
+        btn.classList.add('btn-primary');
+        currentFileId = btn.dataset.fileid;
+        selectedFileIv = btn.dataset.iv;
+        document.getElementById('decryptStatus').textContent = `Selected: ${btn.dataset.name}`;
+        document.getElementById('decryptStatus').className = 'decrypt-status ok';
+      });
+    });
+  }
+
+  document.getElementById('filesModal').classList.add('open');
+
+  // Auto-populate key from URL hash
+  const hash = window.location.hash;
+  const match = hash.match(/[#&]key=([^&]+)/);
+  if (match) document.getElementById('keyInput').value = match[1];
+}
+
+document.getElementById('modalClose').addEventListener('click', () => {
+  document.getElementById('filesModal').classList.remove('open');
+});
+document.getElementById('filesModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('filesModal'))
+    document.getElementById('filesModal').classList.remove('open');
+});
+
+// ── Decrypt & download ──────────────────────────────────────────────────────
+document.getElementById('decryptBtn').addEventListener('click', async () => {
+  const status = document.getElementById('decryptStatus');
+  if (!currentLinkId || !currentFileId) {
+    status.textContent = 'Select a file first.'; status.className = 'decrypt-status err'; return;
+  }
+  const keyB64 = document.getElementById('keyInput').value.trim();
+  if (!keyB64) {
+    status.textContent = 'Paste the decryption key.'; status.className = 'decrypt-status err'; return;
+  }
+
+  status.textContent = 'Downloading ciphertext…'; status.className = 'decrypt-status';
+
+  try {
+    const res = await fetch(`${API}/download/${currentLinkId}/${currentFileId}`);
+    if (!res.ok) throw new Error('Download failed: ' + res.status);
+
+    const ivB64 = res.headers.get('X-Encryption-IV');
+    const originalName = decodeURIComponent(res.headers.get('X-Original-Filename') || 'decrypted-file');
+    const cipherBuf = await res.arrayBuffer();
+
+    status.textContent = 'Decrypting locally…';
+
+    const iv = Uint8Array.from(atob(fromUrlSafe(ivB64)), c => c.charCodeAt(0));
+    const cryptoKey = await importKeyFromBase64(keyB64);
+    const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, cryptoKey, cipherBuf);
+
+    const blob = new Blob([plainBuf]);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = originalName; a.click();
+    URL.revokeObjectURL(url);
+
+    status.textContent = '✓ Decrypted and saved: ' + originalName;
+    status.className = 'decrypt-status ok';
+  } catch (e) {
+    status.textContent = '✗ Decryption failed — wrong key or corrupted data.';
+    status.className = 'decrypt-status err';
+    console.error(e);
+  }
+});
+
+loadLinks();
+</script>
+</body>
+</html>
