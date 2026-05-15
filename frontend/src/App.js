@@ -7,6 +7,7 @@ import HomePage from "./pages/HomePage";
 import CreateLinkPage from "./pages/CreateLinkPage";
 import UploadPage from "./pages/UploadPage";
 import DownloadPage from "./pages/DownloadPage";
+import KeyGenPage from "./pages/KeyGenPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
 function App() {
@@ -15,6 +16,7 @@ function App() {
       <Layout>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/keys" element={<KeyGenPage />} />
           <Route path="/create" element={<CreateLinkPage />} />
           <Route path="/upload/:linkId" element={<UploadPage />} />
           <Route path="/download/:linkId" element={<DownloadPage />} />
